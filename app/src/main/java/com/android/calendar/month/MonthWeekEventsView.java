@@ -104,6 +104,8 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mEventRightPadding = 4;
     private static int mEventBottomPadding = 1;
     private static int mTodayHighlightWidth = 4;
+    // How strong the fill of the today highlight is, in percent of its border
+    private static final int TODAY_FILL_PERCENT = 40;
     private static int mSpacingWeekNumber = 0;
     private static int mBorderSpace;
     private static int mStrokeWidthAdj;
@@ -546,6 +548,10 @@ public class MonthWeekEventsView extends SimpleWeekView {
     @Override
     protected void onDraw(Canvas canvas) {
         drawBackground(canvas);
+        if (mHasToday && mAnimateToday) {
+            // Below the texts, so that they can still be read
+            drawTodayFill(canvas);
+        }
         drawWeekNums(canvas);
         drawDaySeparators(canvas);
         if (mHasToday && mAnimateToday) {
@@ -560,6 +566,17 @@ public class MonthWeekEventsView extends SimpleWeekView {
             drawDNA(canvas);
         }
         drawClick(canvas);
+    }
+
+    private void drawTodayFill(Canvas canvas) {
+        int fillAlpha = mAnimateTodayAlpha * TODAY_FILL_PERCENT / 100;
+        r.top = mDaySeparatorInnerWidth;
+        r.bottom = mHeight;
+        r.left = computeDayLeftPosition(mTodayIndex);
+        r.right = computeDayLeftPosition(mTodayIndex + 1);
+        p.setStyle(Style.FILL);
+        p.setColor(mTodayAnimateColor | (fillAlpha << 24));
+        canvas.drawRect(r, p);
     }
 
     protected void drawToday(Canvas canvas) {
