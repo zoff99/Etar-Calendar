@@ -163,6 +163,10 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
     private static final int MONTH_VIEW_WEEKS = 6;
     /** Month shown by the month view (from its title updates), 0 if unknown */
     private long mMonthViewDisplayedMillis;
+    /** Scroll position of the month view when it was last left, to go back to it */
+    private int mMonthScrollFirstPosition = MonthByWeekFragment.NO_SCROLL_POSITION;
+    private int mMonthScrollFirstTop = 0;
+    private int mMonthScrollLastPosition = MonthByWeekFragment.NO_SCROLL_POSITION;
     private boolean mPaused = true;
     private boolean mUpdateOnResume = false;
     private boolean mHideControls = false;
@@ -1114,6 +1118,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             mCurrentView = viewType;
             updateViewSwitchButtons();
         }
+        saveMonthScrollPosition(fragmentManager.findFragmentById(viewId));
         // Create new fragment
         Fragment frag = null;
         Fragment secFrag = null;
@@ -1135,6 +1140,8 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             case ViewType.MONTH:
                 mNavigationView.getMenu().findItem(R.id.month_menu_item).setChecked(true);
                 frag = new MonthByWeekFragment(timeMillis, false);
+                ((MonthByWeekFragment) frag).setScrollToRestore(mMonthScrollFirstPosition,
+                        mMonthScrollFirstTop, mMonthScrollLastPosition);
                 if (mShowAgendaWithMonth) {
                     secFrag = new AgendaFragment(timeMillis, false);
                 }
@@ -1219,6 +1226,20 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             }
             ft.commit();
         }
+    }
+
+    /**
+     * Remembers where the month view is scrolled to, so that a later month view can go back
+     * to the same weeks. Does nothing if the given fragment is not the month view.
+     */
+    private void saveMonthScrollPosition(Fragment oldFrag) {
+        if (!(oldFrag instanceof MonthByWeekFragment)) {
+            return;
+        }
+        MonthByWeekFragment monthFrag = (MonthByWeekFragment) oldFrag;
+        mMonthScrollFirstPosition = monthFrag.getFirstVisibleWeekPosition();
+        mMonthScrollFirstTop = monthFrag.getFirstVisibleWeekTop();
+        mMonthScrollLastPosition = monthFrag.getLastVisibleWeekPosition();
     }
 
     private void refreshActionbarTitle(long timeMillis) {
