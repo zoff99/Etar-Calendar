@@ -103,7 +103,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mEventLinePadding = 2;
     private static int mEventRightPadding = 4;
     private static int mEventBottomPadding = 1;
-    private static int mTodayHighlightWidth = 2;
+    private static int mTodayHighlightWidth = 4;
     private static int mSpacingWeekNumber = 0;
     private static int mBorderSpace;
     private static int mStrokeWidthAdj;
