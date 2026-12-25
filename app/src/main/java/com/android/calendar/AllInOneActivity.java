@@ -167,6 +167,8 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
     private int mMonthScrollFirstPosition = MonthByWeekFragment.NO_SCROLL_POSITION;
     private int mMonthScrollFirstTop = 0;
     private int mMonthScrollLastPosition = MonthByWeekFragment.NO_SCROLL_POSITION;
+    /** A day that is visible at this scroll position */
+    private long mMonthScrollDayMillis = MonthByWeekFragment.NO_VISIBLE_DAY;
     private boolean mPaused = true;
     private boolean mUpdateOnResume = false;
     private boolean mHideControls = false;
@@ -410,7 +412,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             @Override
             public void handleOnBackPressed() {
                 if (mCurrentView == ViewType.EDIT || mBackToPreviousView) {
-                    mController.sendEvent(this, EventType.GO_TO, null, null, -1, mPreviousView);
+                    goBackToView(mPreviousView);
                 } else {
                     int defaultStartView = Utils.getViewTypeFromIntentAndSharedPref(mActivity);
 
@@ -420,7 +422,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
                             || defaultStartView == com.android.calendar.CalendarController.ViewType.DAY ) {
                        finish();
                     } else {
-                        mController.sendEvent(this, EventType.GO_TO, null, null, -1, defaultStartView);
+                        goBackToView(defaultStartView);
                     }
                 }
             }
@@ -1240,6 +1242,21 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         mMonthScrollFirstPosition = monthFrag.getFirstVisibleWeekPosition();
         mMonthScrollFirstTop = monthFrag.getFirstVisibleWeekTop();
         mMonthScrollLastPosition = monthFrag.getLastVisibleWeekPosition();
+        mMonthScrollDayMillis = monthFrag.getVisibleDayMillis();
+    }
+
+    /**
+     * Goes back to the given view. The month view is opened on a day of the weeks it showed
+     * before, even if another day was selected in the meantime.
+     */
+    private void goBackToView(int viewType) {
+        Time start = null;
+        if (viewType == ViewType.MONTH
+                && mMonthScrollDayMillis != MonthByWeekFragment.NO_VISIBLE_DAY) {
+            start = new Time(mTimeZone);
+            start.set(mMonthScrollDayMillis);
+        }
+        mController.sendEvent(this, EventType.GO_TO, start, null, -1, viewType);
     }
 
     private void refreshActionbarTitle(long timeMillis) {
