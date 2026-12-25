@@ -290,6 +290,12 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
         }
 
         mListView.setSelectionFromTop(firstPosition, firstTop);
+
+        // goTo() selected the first day of the month, which can be scrolled out
+        // of view. Select a visible day, so the next resume does not scroll.
+        mSelectedDay.set(dayMillis);
+        mSelectedDay.normalize();
+        mAdapter.setSelectedDay(mSelectedDay);
     }
 
     /**
