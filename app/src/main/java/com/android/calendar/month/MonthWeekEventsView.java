@@ -19,6 +19,7 @@ package com.android.calendar.month;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Service;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -106,6 +107,10 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mTodayHighlightWidth = 4;
     // How strong the fill of the today highlight is, in percent of its border
     private static final int TODAY_FILL_PERCENT = 40;
+    // The today highlight fades in and out again this many times
+    private static final int TODAY_PULSE_COUNT = 3;
+    // How long one fade in or one fade out takes, in milliseconds
+    private static final int TODAY_FADE_DURATION = 500;
     private static int mSpacingWeekNumber = 0;
     private static int mBorderSpace;
     private static int mStrokeWidthAdj;
@@ -421,11 +426,13 @@ public class MonthWeekEventsView extends SimpleWeekView {
                     mTodayAnimator.removeAllListeners();
                     mTodayAnimator.cancel();
                 }
-                mTodayAnimator = ObjectAnimator.ofInt(this, "animateTodayAlpha",
-                        Math.max(mAnimateTodayAlpha, 80), 255);
-                mTodayAnimator.setDuration(150);
+                mTodayAnimator = ObjectAnimator.ofInt(this, "animateTodayAlpha", 0, 255);
+                mTodayAnimator.setDuration(TODAY_FADE_DURATION);
+                // Run it backwards every second time to fade out. The first fade in
+                // is not a repeat, so it is not counted.
+                mTodayAnimator.setRepeatMode(ValueAnimator.REVERSE);
+                mTodayAnimator.setRepeatCount(TODAY_PULSE_COUNT * 2 - 1);
                 mAnimatorListener.setAnimator(mTodayAnimator);
-                mAnimatorListener.setFadingIn(true);
                 mTodayAnimator.addListener(mAnimatorListener);
                 mAnimateToday = true;
                 mTodayAnimator.start();
@@ -1996,7 +2003,6 @@ public class MonthWeekEventsView extends SimpleWeekView {
 
     class TodayAnimatorListener extends AnimatorListenerAdapter {
         private volatile Animator mAnimator = null;
-        private volatile boolean mFadingIn = false;
 
         @Override
         public void onAnimationEnd(Animator animation) {
@@ -2006,35 +2012,17 @@ public class MonthWeekEventsView extends SimpleWeekView {
                     animation.cancel();
                     return;
                 }
-                if (mFadingIn) {
-                    if (mTodayAnimator != null) {
-                        mTodayAnimator.removeAllListeners();
-                        mTodayAnimator.cancel();
-                    }
-                    mTodayAnimator = ObjectAnimator.ofInt(MonthWeekEventsView.this,
-                            "animateTodayAlpha", 255, 0);
-                    mAnimator = mTodayAnimator;
-                    mFadingIn = false;
-                    mTodayAnimator.addListener(this);
-                    mTodayAnimator.setDuration(600);
-                    mTodayAnimator.start();
-                } else {
-                    mAnimateToday = false;
-                    mAnimateTodayAlpha = 0;
-                    mAnimator.removeAllListeners();
-                    mAnimator = null;
-                    mTodayAnimator = null;
-                    invalidate();
-                }
+                mAnimateToday = false;
+                mAnimateTodayAlpha = 0;
+                mAnimator.removeAllListeners();
+                mAnimator = null;
+                mTodayAnimator = null;
+                invalidate();
             }
         }
 
         public void setAnimator(Animator animation) {
             mAnimator = animation;
-        }
-
-        public void setFadingIn(boolean fadingIn) {
-            mFadingIn = fadingIn;
         }
 
     }
