@@ -81,6 +81,8 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     private static final int LOADER_THROTTLE_DELAY = 500;
     // Returned as week position when the list of weeks is not shown yet
     public static final int NO_SCROLL_POSITION = -1;
+    // Returned as visible day when the list of weeks is not shown yet
+    public static final long NO_VISIBLE_DAY = -1;
     protected static boolean mShowDetailsInMonth = false;
     private final Time mDesiredDay = new Time();
     private final Runnable mTZUpdater = new Runnable() {
@@ -217,6 +219,33 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
             position--;
         }
         return position;
+    }
+
+    /**
+     * Finds a day of the month that is named in the title at the current
+     * scroll position. The month is taken from the same week as in
+     * updateMonthHighlight().
+     *
+     * @return The start of that day in milliseconds, or NO_VISIBLE_DAY if the
+     *         list of weeks is not shown yet
+     */
+    public long getVisibleDayMillis() {
+        if (mListView == null) {
+            return NO_VISIBLE_DAY;
+        }
+        View firstWeek = mListView.getChildAt(0);
+        if (firstWeek == null) {
+            return NO_VISIBLE_DAY;
+        }
+        // Skip a first week that only shows a few pixels
+        int offset = firstWeek.getBottom() < WEEK_MIN_VISIBLE_HEIGHT ? 1 : 0;
+        SimpleWeekView week =
+                (SimpleWeekView) mListView.getChildAt(SCROLL_HYST_WEEKS + offset);
+        if (week == null) {
+            return NO_VISIBLE_DAY;
+        }
+        Time lastDayOfWeek = new Time(mSelectedDay.getTimezone());
+        return lastDayOfWeek.setJulianDay(week.getFirstJulianDay() + DAYS_PER_WEEK - 1);
     }
 
     /**
