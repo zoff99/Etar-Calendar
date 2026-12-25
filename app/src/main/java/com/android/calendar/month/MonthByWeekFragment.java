@@ -79,6 +79,8 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     // The minimum time between requeries of the data if the db is
     // changing
     private static final int LOADER_THROTTLE_DELAY = 500;
+    // Returned as week position when the list of weeks is not shown yet
+    public static final int NO_SCROLL_POSITION = -1;
     protected static boolean mShowDetailsInMonth = false;
     private final Time mDesiredDay = new Time();
     private final Runnable mTZUpdater = new Runnable() {
@@ -163,6 +165,53 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     public MonthByWeekFragment(long initialTime, boolean isMiniMonth) {
         super(initialTime);
         mIsMiniMonth = isMiniMonth;
+    }
+
+    /**
+     * @return The list position of the first week that is visible, or
+     *         NO_SCROLL_POSITION if the list of weeks is not shown yet
+     */
+    public int getFirstVisibleWeekPosition() {
+        if (mListView == null || mListView.getChildAt(0) == null) {
+            return NO_SCROLL_POSITION;
+        }
+        return mListView.getFirstVisiblePosition();
+    }
+
+    /**
+     * @return The top of the first visible week in pixels, relative to the
+     *         top of the list. It is negative when the week is cut off.
+     */
+    public int getFirstVisibleWeekTop() {
+        if (mListView == null) {
+            return 0;
+        }
+        View child = mListView.getChildAt(0);
+        if (child == null) {
+            return 0;
+        }
+        return child.getTop();
+    }
+
+    /**
+     * @return The list position of the last week that is visible, or
+     *         NO_SCROLL_POSITION if the list of weeks is not shown yet
+     */
+    public int getLastVisibleWeekPosition() {
+        if (mListView == null) {
+            return NO_SCROLL_POSITION;
+        }
+        View child = mListView.getChildAt(mListView.getChildCount() - 1);
+        if (child == null) {
+            return NO_SCROLL_POSITION;
+        }
+        int position = mListView.getLastVisiblePosition();
+        // Do not count a last week that only shows a few pixels
+        int visibleHeight = mListView.getHeight() - child.getTop();
+        if (visibleHeight < WEEK_MIN_VISIBLE_HEIGHT) {
+            position--;
+        }
+        return position;
     }
 
     /**
