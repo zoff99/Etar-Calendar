@@ -21,7 +21,7 @@ android {
 		targetSdk = 37
 		versionCode = 59
 		versionName = "1.0.59"
-		applicationId = "ws.xsoh.etar"
+		applicationId = "ws.xsoh.etar.zoff99"
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 	}
 
